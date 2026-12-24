@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FactoryIQ Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>FactoryIQ</h2>
+
+        <a href="#dashboard">Dashboard</a>
+        <a href="#projects">Projects</a>
+        <a href="#production">Production</a>
+        <a href="#quality">Quality</a>
+        <a href="#inventory">Inventory</a>
+    </div>
+
+    <div class="main">
+
+        <!-- Dashboard -->
+        <div class="header" id="dashboard">
+            <h1>Manufacturing Dashboard</h1>
+            <p>Welcome to Nexgile FactoryIQ Portal</p>
+        </div>
+
+        <!-- Dashboard Cards -->
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Projects</h3>
+                <h1>{{ projects|length }}</h1>
+            </div>
+
+            <div class="card">
+                <h3>Completed Projects</h3>
+                <h1>{{ projects|selectattr('status', 'equalto', 'Completed')|list|length }}</h1>
+            </div>
+
+            <div class="card">
+                <h3>Production Records</h3>
+                <h1>{{ production|length }}</h1>
+            </div>
+
+            <div class="card">
+                <h3>Quality Records</h3>
+                <h1>{{ quality|length }}</h1>
+            </div>
+
+        </div>
+
+        <!-- Project Tracking -->
+        <div class="section" id="projects">
+
+            <h2>Project Tracking</h2>
+
+            <h3>Add New Project</h3>
+
+            <form action="{{ url_for('add_project') }}" method="POST">
+
+                <input type="text" name="project_name"
+                       placeholder="Project Name" required>
+
+                <input type="text" name="customer"
+                       placeholder="Customer Name" required>
+
+                <input type="number" name="progress"
+                       placeholder="Progress %" min="0" max="100" required>
+
+                <select name="status" required>
+                    <option value="">Select Status</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Delayed">Delayed</option>
+                </select>
+
+                <button type="submit">Add Project</button>
+
+            </form>
+
+            <table>
+                <tr>
+                    <th>Project</th>
+                    <th>Customer</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for p in projects %}
+                <tr>
+                    <td>{{ p.project_name }}</td>
+                    <td>{{ p.customer }}</td>
+                    <td>{{ p.progress }}%</td>
+                    <td>{{ p.status }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+        </div>
+
+        <!-- Production Monitoring -->
+        <div class="section" id="production">
+
+            <h2>Production Monitoring</h2>
+
+            <h3>Add Production Record</h3>
+
+            <form action="{{ url_for('add_production') }}" method="POST">
+
+                <input type="text" name="product"
+                       placeholder="Product Name" required>
+
+                <input type="number" name="planned"
+                       placeholder="Planned Quantity" min="0" required>
+
+                <input type="number" name="actual"
+                       placeholder="Actual Quantity" min="0" required>
+
+                <input type="number" name="defective"
+                       placeholder="Defective Quantity" min="0" required>
+
+                <button type="submit">Add Production</button>
+
+            </form>
+
+            <table>
+                <tr>
+                    <th>Product</th>
+                    <th>Planned</th>
+                    <th>Actual</th>
+                    <th>Defective</th>
+                </tr>
+
+                {% for p in production %}
+                <tr>
+                    <td>{{ p.product }}</td>
+                    <td>{{ p.planned }}</td>
+                    <td>{{ p.actual }}</td>
+                    <td>{{ p.defective }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+        </div>
+
+        <!-- Quality Management -->
+        <div class="section" id="quality">
+
+            <h2>Quality Management</h2>
+
+            <h3>Add Quality Inspection</h3>
+
+            <form action="{{ url_for('add_quality') }}" method="POST">
+
+                <input type="text" name="product"
+                       placeholder="Product Name" required>
+
+                <input type="number" name="total_tested"
+                       placeholder="Total Tested" min="0" required>
+
+                <input type="number" name="defective"
+                       placeholder="Defective Quantity" min="0" required>
+
+                <input type="text" name="issue"
+                       placeholder="Quality Issue" required>
+
+                <button type="submit">Add Quality Record</button>
+
+            </form>
+
+            <table>
+                <tr>
+                    <th>Product</th>
+                    <th>Tested</th>
+                    <th>Defective</th>
+                    <th>Issue</th>
+                </tr>
+
+                {% for q in quality %}
+                <tr>
+                    <td>{{ q.product }}</td>
+                    <td>{{ q.total_tested }}</td>
+                    <td>{{ q.defective }}</td>
+                    <td>{{ q.issue }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+        </div>
+
+        <!-- Inventory Management -->
+        <div class="section" id="inventory">
+
+            <h2>Inventory Management</h2>
+
+            <h3>Add New Inventory Item</h3>
+
+            <form action="{{ url_for('add_inventory') }}" method="POST">
+
+                <input type="text" name="item_name"
+                       placeholder="Item Name" required>
+
+                <input type="number" name="stock"
+                       placeholder="Available Stock" min="0" required>
+
+                <input type="number" name="minimum_stock"
+                       placeholder="Minimum Stock" min="0" required>
+
+                <button type="submit">Add Inventory</button>
+
+            </form>
+
+            <table>
+                <tr>
+                    <th>Item</th>
+                    <th>Stock</th>
+                    <th>Minimum Stock</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for i in inventory %}
+                <tr>
+                    <td>{{ i.item_name }}</td>
+                    <td>{{ i.stock }}</td>
+                    <td>{{ i.minimum_stock }}</td>
+                    <td>
+                        {% if i.stock < i.minimum_stock %}
+                            <span class="low">Low Stock</span>
+                        {% else %}
+                            <span class="good">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
